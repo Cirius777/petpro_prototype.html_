@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PetPro · 30 秒看懂宠物怎么了</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          orange: { brand: '#FF8C42', deep: '#E5722A', soft: '#FFD4B8' },
+          mint:   { brand: '#7FD8BE', deep: '#4FB89A', soft: '#D6F2E8' },
+          yellow: { brand: '#FFD93D', soft: '#FFF1B3' },
+          cream:  '#FFF9F2',
+          ink:    { 900: '#3D2E1F', 700: '#6B5947', 500: '#9A8975', 300: '#D4C7B5' },
+        },
+        fontFamily: {
+          display: ['Fraunces', 'Nunito', 'Noto Sans SC', 'PingFang SC', 'sans-serif'],
+          sans:    ['Nunito', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+        },
+        boxShadow: {
+          'soft':  '0 2px 12px rgba(61, 46, 31, 0.06)',
+          'pop':   '0 8px 24px rgba(255, 140, 66, 0.25)',
+          'card':  '0 4px 16px rgba(61, 46, 31, 0.08)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --orange-brand: #FF8C42;
+    --mint-brand: #7FD8BE;
+    --yellow-brand: #FFD93D;
+    --cream: #FFF9F2;
+    --ink-900: #3D2E1F;
+  }
+  body { background: linear-gradient(135deg, #FFE9D6 0%, #FFF9F2 40%, #D6F2E8 100%); min-height: 100vh; }
+
+  /* 手机外壳 */
+  .phone-frame {
+    width: 390px; height: 844px;
+    background: var(--cream);
+    border-radius: 48px;
+    box-shadow:
+      0 0 0 12px #1f1408,
+      0 0 0 14px #2a1c0d,
+      0 30px 80px rgba(61, 46, 31, 0.35);
+    overflow: hidden;
+    position: relative;
+  }
+  .phone-notch {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 124px; height: 32px;
+    background: #1f1408; border-radius: 20px; z-index: 100;
+  }
+  .screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .screen::-webkit-scrollbar { width: 0; }
+
+  /* 页面切换 */
+  .page { display: none; min-height: 100%; padding-bottom: 88px; }
+  .page.active { display: block; animation: fadeUp .35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 全屏覆盖（问诊流程） */
+  .overlay { position: absolute; inset: 0; background: var(--cream); z-index: 90; display: none; }
+  .overlay.active { display: block; animation: slideUp .4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  /* 顶部状态栏 */
+  .status-bar {
+    height: 50px; padding: 16px 28px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 15px; font-weight: 700; color: var(--ink-900);
+    position: relative; z-index: 50;
+  }
+
+  /* 底部导航 */
+  .tab-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 84px; padding-bottom: 18px;
+    background: rgba(255, 249, 242, 0.92);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(61, 46, 31, 0.06);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    z-index: 80;
+  }
+  .tab-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; color: #9A8975; }
+  .tab-item.active { color: var(--orange-brand); }
+  .tab-item .tab-icon { font-size: 22px; transition: transform .2s; }
+  .tab-item:active .tab-icon { transform: scale(0.85); }
+  .tab-item .tab-label { font-size: 10px; font-weight: 700; }
+
+  /* 渐变文字 */
+  .gradient-text {
+    background: linear-gradient(135deg, #FF8C42 0%, #FF5E3A 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* 主 CTA 按钮 */
+  .btn-primary {
+    background: linear-gradient(135deg, #FF8C42 0%, #FF6B2C 100%);
+    color: white; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(255, 140, 66, 0.35), inset 0 -2px 0 rgba(0,0,0,0.08);
+    transition: all .15s;
+  }
+  .btn-primary:active { transform: scale(0.97); box-shadow: 0 4px 12px rgba(255, 140, 66, 0.3); }
+
+  /* 选项卡片 */
+  .choice-card {
+    background: white; border: 2px solid #F0E5D5;
+    transition: all .2s; cursor: pointer;
+  }
+  .choice-card:hover, .choice-card.selected {
+    border-color: var(--orange-brand);
+    background: linear-gradient(135deg, rgba(255,140,66,0.05), rgba(255,217,61,0.05));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 140, 66, 0.15);
+  }
+
+  /* 加载动画 */
+  .pulse-dots { display: inline-flex; gap: 4px; }
+  .pulse-dots span {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--orange-brand);
+    animation: pulseDot 1.2s ease-in-out infinite;
+  }
+  .pulse-dots span:nth-child(2) { animation-delay: .15s; }
+  .pulse-dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes pulseDot {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+    40% { transform: scale(1.2); opacity: 1; }
+  }
+  .scanning {
+    position: relative; overflow: hidden; border-radius: 24px;
+  }
+  .scanning::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(255, 140, 66, 0.6) 50%, transparent 100%);
+    animation: scan 1.6s ease-in-out infinite;
+  }
+  @keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+
+  /* 进度条 */
+  .progress-track { background: #F0E5D5; height: 6px; border-radius: 999px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--orange-brand), var(--yellow-brand));
+    border-radius: 999px; transition: width .4s cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* 严重等级标签 */
+  .severity-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 13px;
+  }
+  .severity-mild { background: #D6F2E8; color: #2E8B6F; }
+  .severity-warn { background: #FFF1B3; color: #8B6F0E; }
+  .severity-urgent { background: #FFD4D4; color: #B32424; }
+
+  /* 概率条 */
+  .prob-bar { background: #F0E5D5; height: 8px; border-radius: 999px; overflow: hidden; }
+  .prob-fill { height: 100%; border-radius: 999px; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+
+  /* 卡片悬浮 */
+  .hover-lift { transition: all .2s; }
+  .hover-lift:active { transform: scale(0.98); }
+
+  /* 隐藏滚动条 */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+
+  /* 装饰背景 */
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(40px); opacity: 0.5; pointer-events: none; z-index: 0;
+  }
+
+  /* 标签 chip */
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+  }
+
+  /* 桌面端说明 */
+  .desktop-info { font-family: 'Fraunces', serif; }
+
+  @media (max-width: 768px) {
+    body { background: var(--cream); }
+    .phone-frame { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; }
+    .phone-notch { display: none; }
+    .desktop-only { display: none; }
+  }
+</style>
+</head>
+<body class="font-sans text-ink-900">
+
+<!-- 桌面端布局：左说明 + 中手机 + 右说明 -->
+<div class="min-h-screen flex items-center justify-center gap-12 p-6 relative">
+
+  <!-- 装饰球 -->
+  <div class="blob desktop-only" style="width: 400px; height: 400px; background: #FFD93D; top: 10%; left: 5%;"></div>
+  <div class="blob desktop-only" style="width: 500px; height: 500px; background: #7FD8BE; bottom: 5%; right: 5%;"></div>
+
+  <!-- 左侧文字 -->
+  <div class="desktop-only max-w-xs space-y-6 relative z-10">
+    <div class="inline-block px-3 py-1 bg-white/80 rounded-full text-xs font-bold text-orange-deep backdrop-blur">
+      ✦ 高保真原型 · v1.0
+    </div>
+    <h1 class="font-display text-5xl font-black leading-tight text-ink-900">
+      Pet<span class="gradient-text">Pro</span>
+    </h1>
+    <p class="desktop-info text-2xl italic font-medium text-ink-700 leading-snug">
+      "拍张照、说几句，30 秒知道宠物怎么了。"
+    </p>
+    <div class="space-y-3 pt-4 text-sm text-ink-700">
+      <div class="flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-orange-brand text-white flex items-center justify-center text-xs font-black shrink-0">1</span>
+        <p>点击右侧手机原型上的 <b>"立即问诊"</b> 体验完整 AI 诊断流程</p>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-mint-brand text-ink-900 flex items-center justify-center text-xs font-black shrink-0">2</span>
+        <p>底部导航切换 <b>首页 / 医院 / 社区 / 我的</b></p>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-yellow-brand text-ink-900 flex items-center justify-center text-xs font-black shrink-0">3</span>
+        <p>覆盖 PRD 黄金路径：拍照 → 追问 → 报告 → 医院</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手机原型 -->
+  <div class="phone-frame relative z-10">
+    <div class="phone-notch"></div>
+    <div class="screen" id="screen">
+
+      <!-- ============ 主页面容器 ============ -->
+      <div id="main-pages">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+          <span>9:41</span>
+          <span class="flex gap-1.5">
+            <span>📶</span><span>📡</span><span>🔋</span>
+          </span>
+        </div>
+
+        <!-- ===== 页面 1: 首页 ===== -->
+        <div class="page active" id="page-home">
+          <div class="px-6 pt-3">
+            <!-- 顶部问候 -->
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <p class="text-xs text-ink-500 font-bold tracking-wider">下午好 ☀️</p>
+                <h1 class="text-2xl font-black mt-0.5">在照顾 <span class="gradient-text">咪咪</span> 吗？</h1>
+              </div>
+              <div class="w-11 h-11 rounded-full bg-gradient-to-br from-orange-soft to-yellow-soft flex items-center justify-center text-2xl ring-2 ring-white shadow-soft">
+                🐱
+              </div>
+            </div>
+
+            <!-- 核心 CTA 卡片 -->
+            <div class="rounded-3xl p-5 mb-5 relative overflow-hidden" style="background: linear-gradient(135deg, #FF8C42 0%, #FF6B2C 60%, #E5722A 100%);">
+              <div class="absolute -right-4 -top-4 text-7xl opacity-20 select-none">🐶</div>
+              <div class="absolute -right-8 -bottom-6 text-6xl opacity-15 select-none">🐱</div>
+              <div class="relative z-10">
+                <p class="text-yellow-brand text-xs font-black tracking-widest mb-1">⚡ AI 智能问诊</p>
+                <h2 class="text-white font-display text-2xl font-black leading-tight mb-1">30 秒</h2>
+                <p class="text-white/90 text-sm font-bold mb-4 leading-tight">知道宠物怎么了<br/>要不要去医院、大概花多少钱</p>
+                <button onclick="openDiagnosis()" class="bg-white text-orange-deep font-black text-sm px-5 py-3 rounded-2xl flex items-center gap-2 hover-lift">
+                  立即问诊
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 快捷入口 -->
+            <div class="grid grid-cols-3 gap-3 mb-6">
+              <div onclick="switchTab('hospital')" class="bg-white rounded-2xl p-3 text-center shadow-soft hover-lift cursor-pointer">
+                <div class="w-10 h-10 mx-auto mb-1.5 rounded-xl bg-mint-soft flex items-center justify-center text-xl">🏥</div>
+                <p class="text-xs font-bold">附近医院</p>
+              </div>
+              <div onclick="switchTab('community')" class="bg-white rounded-2xl p-3 text-center shadow-soft hover-lift cursor-pointer">
+                <div class="w-10 h-10 mx-auto mb-1.5 rounded-xl bg-yellow-soft flex items-center justify-center text-xl">💬</div>
+                <p class="text-xs font-bold">同城问答</p>
+              </div>
+              <div onclick="switchTab('profile')" class="bg-white rounded-2xl p-3 text-center shadow-soft hover-lift cursor-pointer">
+                <div class="w-10 h-10 mx-auto mb-1.5 rounded-xl bg-orange-soft flex items-center justify-center text-xl">📋</div>
+                <p class="text-xs font-bold">健康档案</p>
+              </div>
+            </div>
+
+            <!-- 健康提醒 -->
+            <div class="bg-white rounded-3xl p-4 mb-4 shadow-soft border border-yellow-soft/50">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-9 h-9 rounded-xl bg-yellow-soft flex items-center justify-center">⏰</div>
+                <div class="flex-1">
+                  <p class="text-xs text-ink-500 font-bold">健康提醒</p>
+                  <p class="text-sm font-black">咪咪的疫苗 3 天后到期</p>
+                </div>
+                <span class="text-xs text-orange-deep font-black">查看 →</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 88%; background: linear-gradient(90deg, #FFD93D, #FF8C42);"></div>
+              </div>
+            </div>
+
+            <!-- 最近问诊记录 -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-lg font-black">最近问诊</h3>
+                <span class="text-xs text-ink-500 font-bold">全部 →</span>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-soft mb-2 hover-lift cursor-pointer">
+                <div class="flex items-start gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-mint-soft flex items-center justify-center text-2xl shrink-0">🐱</div>
+                  <div class="flex-1">
+                    <div class="flex items-start justify-between mb-1">
+                      <p class="font-black text-sm">咪咪 · 眼睛流泪</p>
+                      <span class="severity-pill severity-mild" style="font-size: 10px; padding: 2px 8px;">观察</span>
+                    </div>
+                    <p class="text-xs text-ink-500 mb-2">疑似结膜炎 · 4 月 20 日</p>
+                    <div class="flex gap-1.5">
+                      <span class="chip bg-mint-soft text-mint-deep">家庭护理</span>
+                      <span class="chip bg-orange-soft text-orange-deep">¥200-500</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 同城热门 -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-lg font-black">同城热门 <span class="text-xs font-bold text-ink-500 ml-2">📍 上海 浦东</span></h3>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-soft cursor-pointer">
+                <div class="flex items-center gap-2 mb-2">
+                  <div class="w-7 h-7 rounded-full bg-orange-soft flex items-center justify-center text-sm">🐶</div>
+                  <p class="text-xs font-bold">柯柯妈 · 5 km</p>
+                  <span class="chip bg-yellow-soft text-ink-900 ml-auto">求助</span>
+                </div>
+                <p class="text-sm font-bold leading-snug mb-2">金毛吃了一颗葡萄，需要立刻送医吗？在线急等！</p>
+                <div class="flex items-center gap-3 text-xs text-ink-500 font-bold">
+                  <span>💬 24</span>
+                  <span>👀 312</span>
+                  <span>3 分钟前</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 页面 2: 医院 ===== -->
+        <div class="page" id="page-hospital">
+          <div class="px-6 pt-3">
+            <h1 class="font-display text-3xl font-black mb-1">附近医院</h1>
+            <p class="text-sm text-ink-500 font-bold mb-4">📍 上海浦东新区 · 5 km 范围内 12 家</p>
+
+            <!-- 搜索栏 -->
+            <div class="bg-white rounded-2xl px-4 py-3 mb-3 flex items-center gap-2 shadow-soft">
+              <span class="text-ink-500">🔍</span>
+              <input class="flex-1 outline-none text-sm font-bold bg-transparent" placeholder="搜索医院或擅长项目">
+            </div>
+
+            <!-- 筛选 chip -->
+            <div class="flex gap-2 mb-4 overflow-x-auto no-scrollbar pb-1">
+              <button class="chip bg-orange-brand text-white shrink-0">综合排序 ▾</button>
+              <button class="chip bg-white text-ink-700 shrink-0 shadow-soft">距离最近</button>
+              <button class="chip bg-white text-ink-700 shrink-0 shadow-soft">价格 $-$$</button>
+              <button class="chip bg-white text-ink-700 shrink-0 shadow-soft">24h 营业</button>
+              <button class="chip bg-white text-ink-700 shrink-0 shadow-soft">擅长猫科</button>
+            </div>
+
+            <!-- 切换 列表/地图 -->
+            <div class="bg-white/60 rounded-xl p-1 mb-4 flex shadow-soft">
+              <button class="flex-1 py-2 rounded-lg bg-white text-xs font-black text-orange-deep shadow-sm">📋 列表</button>
+              <button class="flex-1 py-2 rounded-lg text-xs font-bold text-ink-500">🗺️ 地图</button>
+            </div>
+
+            <!-- 医院卡片 -->
+            <div class="space-y-3">
+              <!-- 卡片 1 -->
+              <div class="bg-white rounded-3xl p-4 shadow-card hover-lift cursor-pointer">
+                <div class="flex items-start gap-3">
+                  <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-mint-soft to-mint-brand flex items-center justify-center text-3xl shrink-0">🏥</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                      <h3 class="font-black text-base leading-tight">瑞鹏宠物医院（陆家嘴店）</h3>
+                      <span class="chip bg-mint-soft text-mint-deep shrink-0">认证</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-ink-700 mb-2">
+                      <span class="text-yellow-brand">★★★★★</span>
+                      <span>4.8</span>
+                      <span class="text-ink-300">·</span>
+                      <span>328 评价</span>
+                      <span class="text-ink-300">·</span>
+                      <span class="text-orange-deep">$$</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                      <span class="chip bg-orange-soft text-orange-deep">擅长 猫科</span>
+                      <span class="chip bg-yellow-soft text-ink-900">24h 营业</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-ink-500 font-bold">📍 1.2 km · 步行 15 分钟</span>
+                      <button class="text-orange-deep font-black">导航 →</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 卡片 2 -->
+              <div class="bg-white rounded-3xl p-4 shadow-card hover-lift cursor-pointer">
+                <div class="flex items-start gap-3">
+                  <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-soft to-orange-brand flex items-center justify-center text-3xl shrink-0">🏥</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                      <h3 class="font-black text-base leading-tight">爱心宠医（世纪公园店）</h3>
+                      <span class="chip bg-mint-soft text-mint-deep shrink-0">认证</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-ink-700 mb-2">
+                      <span class="text-yellow-brand">★★★★☆</span>
+                      <span>4.6</span>
+                      <span class="text-ink-300">·</span>
+                      <span>156 评价</span>
+                      <span class="text-ink-300">·</span>
+                      <span class="text-orange-deep">$</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                      <span class="chip bg-mint-soft text-mint-deep">价格亲民</span>
+                      <span class="chip bg-orange-soft text-orange-deep">疫苗特惠</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-ink-500 font-bold">📍 2.1 km · 开车 8 分钟</span>
+                      <button class="text-orange-deep font-black">导航 →</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 卡片 3 -->
+              <div class="bg-white rounded-3xl p-4 shadow-card hover-lift cursor-pointer">
+                <div class="flex items-start gap-3">
+                  <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-soft to-yellow-brand flex items-center justify-center text-3xl shrink-0">🏥</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                      <h3 class="font-black text-base leading-tight">美联众合（张江高科店）</h3>
+                      <span class="chip bg-mint-soft text-mint-deep shrink-0">认证</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-ink-700 mb-2">
+                      <span class="text-yellow-brand">★★★★★</span>
+                      <span>4.9</span>
+                      <span class="text-ink-300">·</span>
+                      <span>512 评价</span>
+                      <span class="text-ink-300">·</span>
+                      <span class="text-orange-deep">$$$</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                      <span class="chip bg-orange-soft text-orange-deep">高端医疗</span>
+                      <span class="chip bg-yellow-soft text-ink-900">外科手术</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-ink-500 font-bold">📍 3.5 km · 开车 12 分钟</span>
+                      <button class="text-orange-deep font-black">导航 →</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 卡片 4 -->
+              <div class="bg-white rounded-3xl p-4 shadow-card hover-lift cursor-pointer">
+                <div class="flex items-start gap-3">
+                  <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-mint-soft to-mint-deep flex items-center justify-center text-3xl shrink-0">🏥</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                      <h3 class="font-black text-base leading-tight">芭比堂动物医院</h3>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-ink-700 mb-2">
+                      <span class="text-yellow-brand">★★★★☆</span>
+                      <span>4.4</span>
+                      <span class="text-ink-300">·</span>
+                      <span>89 评价</span>
+                      <span class="text-ink-300">·</span>
+                      <span class="text-orange-deep">$$</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                      <span class="chip bg-orange-soft text-orange-deep">皮肤专科</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-ink-500 font-bold">📍 4.2 km · 开车 15 分钟</span>
+                      <button class="text-orange-deep font-black">导航 →</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 页面 3: 社区 ===== -->
+        <div class="page" id="page-community">
+          <div class="px-6 pt-3">
+            <h1 class="font-display text-3xl font-black mb-1">同城圈子</h1>
+            <p class="text-sm text-ink-500 font-bold mb-4">📍 上海铲屎官 · 在线 1,284</p>
+
+            <!-- Tab 切换 -->
+            <div class="flex gap-1 mb-4 border-b border-ink-300/30">
+              <button class="px-4 py-2 text-sm font-black text-orange-deep border-b-2 border-orange-brand">推荐</button>
+              <button class="px-4 py-2 text-sm font-bold text-ink-500">求助</button>
+              <button class="px-4 py-2 text-sm font-bold text-ink-500">医院点评</button>
+              <button class="px-4 py-2 text-sm font-bold text-ink-500">日常</button>
+            </div>
+
+            <!-- 帖子列表 -->
+            <div class="space-y-3">
+              <!-- 帖子 1: 求助 -->
+              <div class="bg-white rounded-3xl p-4 shadow-soft hover-lift cursor-pointer">
+                <div class="flex items-center gap-2 mb-3">
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-soft to-yellow-soft flex items-center justify-center text-lg">🐶</div>
+                  <div class="flex-1">
+                    <p class="text-xs font-black">柯柯妈</p>
+                    <p class="text-[10px] text-ink-500 font-bold">浦东 · 3 分钟前</p>
+                  </div>
+                  <span class="chip bg-yellow-brand text-ink-900">求助</span>
+                </div>
+                <p class="font-bold text-sm leading-snug mb-2">金毛吃了一颗葡萄，需要立刻送医吗？在线急等！</p>
+                <p class="text-xs text-ink-500 leading-relaxed mb-3">大概是半小时前，才发现散落的葡萄少了一颗。狗子现在精神状态还不错...</p>
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                  <div class="aspect-square rounded-xl bg-gradient-to-br from-orange-soft to-yellow-soft flex items-center justify-center text-4xl">🍇</div>
+                  <div class="aspect-square rounded-xl bg-gradient-to-br from-yellow-soft to-mint-soft flex items-center justify-center text-4xl">🐶</div>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-bold text-ink-500">
+                  <span>💬 24 回复</span>
+                  <span>❤️ 38</span>
+                  <span>👀 312</span>
+                </div>
+              </div>
+
+              <!-- 帖子 2: 医院点评 -->
+              <div class="bg-white rounded-3xl p-4 shadow-soft hover-lift cursor-pointer">
+                <div class="flex items-center gap-2 mb-3">
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-mint-soft to-mint-brand flex items-center justify-center text-lg">🐱</div>
+                  <div class="flex-1">
+                    <p class="text-xs font-black">短腿团子 <span class="chip bg-orange-soft text-orange-deep ml-1" style="font-size: 9px;">🏆 热心铲屎官</span></p>
+                    <p class="text-[10px] text-ink-500 font-bold">徐汇 · 2 小时前</p>
+                  </div>
+                  <span class="chip bg-mint-brand text-white">点评</span>
+                </div>
+                <p class="font-bold text-sm leading-snug mb-1">瑞鹏陆家嘴店 - 真的良心 ★★★★★</p>
+                <p class="text-xs text-ink-500 leading-relaxed mb-2">猫咪结膜炎，医生没有过度检查，实际花了 280 元。</p>
+                <div class="bg-mint-soft/40 rounded-xl p-2.5 mb-3 flex items-center gap-2">
+                  <span class="text-mint-deep">💰</span>
+                  <p class="text-xs font-bold">实际花费 ¥280 <span class="text-mint-deep">· 已上传小票</span></p>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-bold text-ink-500">
+                  <span>💬 12</span>
+                  <span>❤️ 156</span>
+                  <span>🔖 收藏</span>
+                </div>
+              </div>
+
+              <!-- 帖子 3: 日常 -->
+              <div class="bg-white rounded-3xl p-4 shadow-soft hover-lift cursor-pointer">
+                <div class="flex items-center gap-2 mb-3">
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-yellow-soft to-orange-soft flex items-center justify-center text-lg">🐱</div>
+                  <div class="flex-1">
+                    <p class="text-xs font-black">阿橘养成日记</p>
+                    <p class="text-[10px] text-ink-500 font-bold">浦东 · 5 小时前</p>
+                  </div>
+                  <span class="chip bg-orange-soft text-orange-deep">日常</span>
+                </div>
+                <p class="font-bold text-sm leading-snug mb-3">阿橘体检报告完美！分享给同款橘猫家长 💪</p>
+                <div class="aspect-video rounded-xl bg-gradient-to-br from-orange-brand via-yellow-brand to-mint-brand flex items-center justify-center text-7xl mb-3">🐱</div>
+                <div class="flex items-center gap-4 text-xs font-bold text-ink-500">
+                  <span>💬 8</span>
+                  <span>❤️ 92</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 浮动发帖按钮 -->
+          <button class="fixed bottom-24 right-6 w-14 h-14 rounded-full btn-primary flex items-center justify-center text-2xl shadow-pop" style="position: absolute;">
+            ✏️
+          </button>
+        </div>
+
+        <!-- ===== 页面 4: 我的 ===== -->
+        <div class="page" id="page-profile">
+          <div class="px-6 pt-3">
+            <!-- 用户信息 -->
+            <div class="bg-gradient-to-br from-orange-brand to-orange-deep rounded-3xl p-5 mb-5 text-white relative overflow-hidden">
+              <div class="absolute -right-6 -bottom-6 text-8xl opacity-10">🐱</div>
+              <div class="flex items-center gap-3 mb-3 relative z-10">
+                <div class="w-14 h-14 rounded-full bg-white/30 backdrop-blur flex items-center justify-center text-3xl ring-2 ring-white/50">🧑</div>
+                <div>
+                  <p class="font-black text-lg">Alex</p>
+                  <p class="text-xs font-bold text-white/80">铲屎等级 LV.3 · 热心市民</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center relative z-10">
+                <div class="bg-white/20 backdrop-blur rounded-xl py-2">
+                  <p class="font-display font-black text-xl">12</p>
+                  <p class="text-[10px] font-bold text-white/80">问诊</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur rounded-xl py-2">
+                  <p class="font-display font-black text-xl">3</p>
+                  <p class="text-[10px] font-bold text-white/80">徽章</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur rounded-xl py-2">
+                  <p class="font-display font-black text-xl">280</p>
+                  <p class="text-[10px] font-bold text-white/80">积分</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 我的宠物 -->
+            <div class="mb-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-lg font-black">我的宠物</h3>
+                <span class="text-xs text-orange-deep font-black">+ 添加</span>
+              </div>
+              <div class="bg-white rounded-3xl p-4 shadow-soft">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-soft to-yellow-soft flex items-center justify-center text-3xl">🐱</div>
+                  <div class="flex-1">
+                    <p class="font-black">咪咪</p>
+                    <p class="text-xs text-ink-500 font-bold">英短 · ♀ · 2 岁 · 4.2 kg</p>
+                  </div>
+                  <button class="text-xs text-orange-deep font-black">详情 →</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="bg-mint-soft/50 rounded-xl py-2 text-center">
+                    <p class="text-[10px] font-bold text-mint-deep">疫苗状态</p>
+                    <p class="text-xs font-black text-mint-deep mt-0.5">✓ 已接种</p>
+                  </div>
+                  <div class="bg-yellow-soft/50 rounded-xl py-2 text-center">
+                    <p class="text-[10px] font-bold text-orange-deep">下次驱虫</p>
+                    <p class="text-xs font-black text-orange-deep mt-0.5">5 月 12 日</p>
+                  </div>
+                  <div class="bg-orange-soft/50 rounded-xl py-2 text-center">
+                    <p class="text-[10px] font-bold text-orange-deep">体检</p>
+                    <p class="text-xs font-black text-orange-deep mt-0.5">6 月 1 日</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 功能菜单 -->
+            <div class="bg-white rounded-3xl shadow-soft mb-3 overflow-hidden">
+              <div class="px-4 py-3.5 flex items-center gap-3 border-b border-ink-300/20 cursor-pointer hover:bg-cream">
+                <div class="w-9 h-9 rounded-xl bg-orange-soft flex items-center justify-center">📋</div>
+                <span class="flex-1 text-sm font-bold">健康档案</span>
+                <span class="text-ink-500">→</span>
+              </div>
+              <div class="px-4 py-3.5 flex items-center gap-3 border-b border-ink-300/20 cursor-pointer hover:bg-cream">
+                <div class="w-9 h-9 rounded-xl bg-mint-soft flex items-center justify-center">💉</div>
+                <span class="flex-1 text-sm font-bold">疫苗 & 驱虫记录</span>
+                <span class="text-ink-500">→</span>
+              </div>
+              <div class="px-4 py-3.5 flex items-center gap-3 cursor-pointer hover:bg-cream">
+                <div class="w-9 h-9 rounded-xl bg-yellow-soft flex items-center justify-center">⏰</div>
+                <span class="flex-1 text-sm font-bold">提醒设置</span>
+                <span class="text-ink-500">→</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-soft mb-3 overflow-hidden">
+              <div class="px-4 py-3.5 flex items-center gap-3 border-b border-ink-300/20 cursor-pointer hover:bg-cream">
+                <div class="w-9 h-9 rounded-xl bg-orange-soft flex items-center justify-center">🏆</div>
+                <span class="flex-1 text-sm font-bold">徽章 & 积分</span>
+                <span class="text-ink-500">→</span>
+              </div>
+              <div class="px-4 py-3.5 flex items-center gap-3 border-b border-ink-300/20 cursor-pointer hover:bg-cream">
+                <div class="w-9 h-9 rounded-xl bg-mint-soft flex items-center justify-center">📢</div>
+                <span class="flex-1 text-sm font-bold">投诉 & 反馈</span>
+                <span class="text-ink-500">→</span>
+              </div>
+              <div class="px-4 py-3.5 flex items-center gap-3 cursor-pointer hover:bg-cream">
+                <div class="w-9 h-9 rounded-xl bg-yellow-soft flex items-center justify-center">⚙️</div>
+                <span class="flex-1 text-sm font-bold">设置</span>
+                <span class="text-ink-500">→</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部 Tab Bar -->
+        <div class="tab-bar">
+          <div class="tab-item active" data-tab="home" onclick="switchTab('home')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+          </div>
+          <div class="tab-item" data-tab="hospital" onclick="switchTab('hospital')">
+            <span class="tab-icon">🏥</span>
+            <span class="tab-label">医院</span>
+          </div>
+          <div class="tab-item" data-tab="community" onclick="switchTab('community')">
+            <span class="tab-icon">💬</span>
+            <span class="tab-label">社区</span>
+          </div>
+          <div class="tab-item" data-tab="profile" onclick="switchTab('profile')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 问诊全屏覆盖 ============ -->
+      <div class="overlay" id="diagnosis-overlay">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span class="flex gap-1.5"><span>📶</span><span>📡</span><span>🔋</span></span>
+        </div>
+
+        <!-- 步骤 1：上传 + 描述 -->
+        <div class="diag-step" id="diag-step-1" style="display: block;">
+          <div class="px-6 pt-2">
+            <div class="flex items-center justify-between mb-4">
+              <button onclick="closeDiagnosis()" class="w-10 h-10 rounded-full bg-white shadow-soft flex items-center justify-center text-lg font-black">✕</button>
+              <div class="text-xs font-black text-ink-500">第 1 步 / 共 3 步</div>
+            </div>
+            <div class="progress-track mb-6">
+              <div class="progress-fill" style="width: 33%;"></div>
+            </div>
+
+            <h2 class="font-display text-2xl font-black leading-tight mb-1">告诉我哪位毛孩子<br/>有点不舒服？</h2>
+            <p class="text-sm text-ink-500 font-bold mb-5">先选宠物，再描述症状</p>
+
+            <!-- 宠物选择 -->
+            <div class="grid grid-cols-2 gap-3 mb-6">
+              <div class="choice-card selected rounded-2xl p-4 text-center" onclick="selectPet(this)">
+                <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-orange-soft to-yellow-soft flex items-center justify-center text-4xl">🐱</div>
+                <p class="font-black text-sm">咪咪</p>
+                <p class="text-[10px] text-ink-500 font-bold">英短 · 2 岁</p>
+              </div>
+              <div class="choice-card rounded-2xl p-4 text-center" onclick="selectPet(this)">
+                <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-cream flex items-center justify-center text-3xl text-ink-300 border-2 border-dashed border-ink-300">+</div>
+                <p class="font-black text-sm text-ink-500">添加宠物</p>
+                <p class="text-[10px] text-ink-500 font-bold">支持多只</p>
+              </div>
+            </div>
+
+            <!-- 上传 -->
+            <p class="font-black text-sm mb-2">📸 拍照或上传照片</p>
+            <p class="text-xs text-ink-500 font-bold mb-3">皮肤、眼睛、便便、行为录像都可以</p>
+            <div class="grid grid-cols-3 gap-2 mb-6">
+              <div class="aspect-square rounded-2xl bg-gradient-to-br from-mint-soft to-yellow-soft flex items-center justify-center text-3xl relative">
+                🐱
+                <button class="absolute top-1 right-1 w-5 h-5 rounded-full bg-white shadow text-xs">✕</button>
+              </div>
+              <div class="aspect-square rounded-2xl border-2 border-dashed border-ink-300 flex items-center justify-center text-2xl text-ink-300 cursor-pointer">📷</div>
+              <div class="aspect-square rounded-2xl border-2 border-dashed border-ink-300 flex items-center justify-center text-2xl text-ink-300 cursor-pointer">+</div>
+            </div>
+
+            <!-- 症状描述 -->
+            <p class="font-black text-sm mb-2">✍️ 描述症状</p>
+            <div class="bg-white rounded-2xl p-4 shadow-soft mb-2">
+              <textarea class="w-full outline-none text-sm font-bold bg-transparent resize-none" rows="3" placeholder="例如：今天早上起来眼睛一直流泪，没精神...">眼睛流泪一周了，左眼比较严重，有点睁不开</textarea>
+            </div>
+            <div class="flex gap-2 mb-8">
+              <button class="chip bg-white shadow-soft text-ink-700">🎤 语音输入</button>
+              <button class="chip bg-white shadow-soft text-ink-700">📋 选择常见症状</button>
+            </div>
+
+            <!-- CTA -->
+            <button onclick="goToStep(2)" class="btn-primary w-full py-4 rounded-2xl text-base">下一步 · AI 智能追问 →</button>
+            <p class="text-center text-[10px] text-ink-500 font-bold mt-3 mb-6">⚡ 平均 30 秒生成报告 · 今日剩余 3 次免费</p>
+          </div>
+        </div>
+
+        <!-- 步骤 2：AI 追问 -->
+        <div class="diag-step" id="diag-step-2" style="display: none;">
+          <div class="px-6 pt-2">
+            <div class="flex items-center justify-between mb-4">
+              <button onclick="goToStep(1)" class="w-10 h-10 rounded-full bg-white shadow-soft flex items-center justify-center text-lg font-black">←</button>
+              <div class="text-xs font-black text-ink-500">第 2 步 / 共 3 步</div>
+            </div>
+            <div class="progress-track mb-6">
+              <div class="progress-fill" style="width: 66%;"></div>
+            </div>
+
+            <!-- AI 头像 + 问题 -->
+            <div class="flex items-start gap-3 mb-5">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-brand to-yellow-brand flex items-center justify-center text-xl shrink-0 ring-2 ring-white shadow-pop">🤖</div>
+              <div class="flex-1">
+                <div class="bg-white rounded-3xl rounded-tl-md p-4 shadow-soft">
+                  <p class="text-xs font-black text-orange-deep mb-1">AI 兽医助手</p>
+                  <p class="font-black text-base leading-snug">看到照片啦！我先确认几个关键点，会很快～</p>
+                </div>
+                <p class="text-[10px] text-ink-500 font-bold mt-2">⚡ 当前置信度 58% · 还差 2 个问题</p>
+              </div>
+            </div>
+
+            <!-- 问题 1 -->
+            <div class="bg-yellow-soft/40 rounded-3xl p-4 mb-3">
+              <p class="text-xs font-black text-orange-deep mb-2">问题 1 / 3</p>
+              <p class="font-black text-base mb-3">分泌物的颜色是？</p>
+              <div class="space-y-2">
+                <div class="choice-card rounded-2xl p-3 flex items-center gap-3" onclick="selectAnswer(this)">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cream to-yellow-soft flex items-center justify-center text-xs font-black">A</div>
+                  <span class="text-sm font-bold">透明 / 略带黄色</span>
+                </div>
+                <div class="choice-card selected rounded-2xl p-3 flex items-center gap-3" onclick="selectAnswer(this)">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-soft to-orange-soft flex items-center justify-center text-xs font-black">B</div>
+                  <span class="text-sm font-bold">黄绿色脓性分泌物</span>
+                  <span class="ml-auto text-orange-deep">✓</span>
+                </div>
+                <div class="choice-card rounded-2xl p-3 flex items-center gap-3" onclick="selectAnswer(this)">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-mint-soft to-mint-brand flex items-center justify-center text-xs font-black">C</div>
+                  <span class="text-sm font-bold">几乎没有，只是流泪</span>
+                </div>
+                <div class="choice-card rounded-2xl p-3 flex items-center gap-3" onclick="selectAnswer(this)">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-orange-soft to-orange-brand flex items-center justify-center text-xs font-black">D</div>
+                  <span class="text-sm font-bold">带血丝</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 问题 2 -->
+            <div class="bg-mint-soft/30 rounded-3xl p-4 mb-3">
+              <p class="text-xs font-black text-mint-deep mb-2">问题 2 / 3</p>
+              <p class="font-black text-base mb-3">有没有频繁眨眼或抓挠眼睛？</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="choice-card rounded-2xl p-3 text-center" onclick="selectAnswer(this)">
+                  <p class="text-2xl mb-1">😺</p>
+                  <p class="text-sm font-bold">没有</p>
+                </div>
+                <div class="choice-card selected rounded-2xl p-3 text-center" onclick="selectAnswer(this)">
+                  <p class="text-2xl mb-1">😿</p>
+                  <p class="text-sm font-bold">经常抓</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 问题 3 -->
+            <div class="bg-orange-soft/40 rounded-3xl p-4 mb-6">
+              <p class="text-xs font-black text-orange-deep mb-2">问题 3 / 3</p>
+              <p class="font-black text-base mb-3">最近食欲和精神怎么样？</p>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="choice-card selected rounded-2xl p-3 text-center" onclick="selectAnswer(this)">
+                  <p class="text-2xl mb-1">😸</p>
+                  <p class="text-xs font-bold">正常</p>
+                </div>
+                <div class="choice-card rounded-2xl p-3 text-center" onclick="selectAnswer(this)">
+                  <p class="text-2xl mb-1">😾</p>
+                  <p class="text-xs font-bold">略差</p>
+                </div>
+                <div class="choice-card rounded-2xl p-3 text-center" onclick="selectAnswer(this)">
+                  <p class="text-2xl mb-1">🙀</p>
+                  <p class="text-xs font-bold">很差</p>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="goToStep(3)" class="btn-primary w-full py-4 rounded-2xl text-base mb-4">生成诊断报告 →</button>
+          </div>
+        </div>
+
+        <!-- 步骤 3：加载 -->
+        <div class="diag-step" id="diag-step-3" style="display: none;">
+          <div class="flex flex-col items-center justify-center px-6" style="min-height: calc(100% - 50px); padding-top: 80px;">
+            <div class="scanning w-48 h-48 rounded-3xl mb-8 bg-gradient-to-br from-orange-soft via-yellow-soft to-mint-soft flex items-center justify-center text-7xl">
+              🐱
+            </div>
+            <h2 class="font-display text-2xl font-black mb-2 text-center">咪咪正在仔细看照片...</h2>
+            <p class="text-sm text-ink-500 font-bold mb-6 text-center">AI 正在比对 12,000 个临床案例</p>
+            <div class="pulse-dots mb-8"><span></span><span></span><span></span></div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-soft w-full max-w-xs">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs font-black text-ink-500">分析进度</span>
+                <span class="text-xs font-black text-orange-deep ml-auto" id="loading-percent">87%</span>
+              </div>
+              <div class="progress-track mb-3">
+                <div class="progress-fill" id="loading-bar" style="width: 87%;"></div>
+              </div>
+              <div class="space-y-1.5 text-[11px] font-bold text-ink-700">
+                <p>✓ 图像识别完成</p>
+                <p>✓ 症状关联匹配</p>
+                <p class="text-orange-deep">⟳ 生成个性化建议...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步骤 4：诊断报告 -->
+        <div class="diag-step" id="diag-step-4" style="display: none;">
+          <div class="px-6 pt-2 pb-6">
+            <div class="flex items-center justify-between mb-4">
+              <button onclick="closeDiagnosis()" class="w-10 h-10 rounded-full bg-white shadow-soft flex items-center justify-center text-lg font-black">←</button>
+              <div class="flex gap-2">
+                <button class="w-10 h-10 rounded-full bg-white shadow-soft flex items-center justify-center text-base">🔖</button>
+                <button class="w-10 h-10 rounded-full bg-white shadow-soft flex items-center justify-center text-base">↗</button>
+              </div>
+            </div>
+
+            <!-- 报告头 -->
+            <div class="text-center mb-5">
+              <div class="inline-flex items-center gap-2 chip bg-mint-soft text-mint-deep mb-2">✓ 诊断完成 · 用时 28 秒</div>
+              <h1 class="font-display text-3xl font-black leading-tight">咪咪的<br/>健康分析报告</h1>
+              <p class="text-xs text-ink-500 font-bold mt-2">2026-04-24 · 报告编号 #PP202604240892</p>
+            </div>
+
+            <!-- 严重等级 大卡片 -->
+            <div class="rounded-3xl p-5 mb-4 relative overflow-hidden" style="background: linear-gradient(135deg, #FFE4B5 0%, #FFD93D 100%);">
+              <div class="absolute -right-4 -bottom-4 text-7xl opacity-20">⚠️</div>
+              <div class="relative z-10">
+                <span class="severity-pill severity-warn mb-2">⚠️ 建议就医</span>
+                <h2 class="font-display text-2xl font-black mt-2 leading-tight">建议 24 小时内<br/>带去医院检查</h2>
+                <p class="text-sm font-bold text-ink-700 mt-2">症状已持续一周，加上脓性分泌物，自行护理可能延误病情。</p>
+              </div>
+            </div>
+
+            <!-- 疑似病症 -->
+            <div class="bg-white rounded-3xl p-5 shadow-card mb-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-lg">🔍</span>
+                <h3 class="font-display text-lg font-black">疑似病症</h3>
+                <span class="ml-auto text-[10px] font-bold text-ink-500">按可能性排序</span>
+              </div>
+
+              <div class="mb-3">
+                <div class="flex items-center justify-between mb-1.5">
+                  <p class="font-black text-sm">细菌性结膜炎</p>
+                  <p class="font-black text-sm text-orange-deep">72%</p>
+                </div>
+                <div class="prob-bar">
+                  <div class="prob-fill" style="width: 72%; background: linear-gradient(90deg, #FF8C42, #FFD93D);"></div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <div class="flex items-center justify-between mb-1.5">
+                  <p class="font-bold text-sm text-ink-700">猫疱疹病毒感染</p>
+                  <p class="font-bold text-sm text-ink-700">18%</p>
+                </div>
+                <div class="prob-bar">
+                  <div class="prob-fill" style="width: 18%; background: linear-gradient(90deg, #7FD8BE, #4FB89A);"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <p class="font-bold text-sm text-ink-700">异物刺激 / 过敏</p>
+                  <p class="font-bold text-sm text-ink-700">10%</p>
+                </div>
+                <div class="prob-bar">
+                  <div class="prob-fill" style="width: 10%; background: linear-gradient(90deg, #D4C7B5, #9A8975);"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 家庭护理 -->
+            <div class="bg-white rounded-3xl p-5 shadow-card mb-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-lg">🏠</span>
+                <h3 class="font-display text-lg font-black">在家可以做</h3>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-7 h-7 rounded-full bg-mint-soft text-mint-deep flex items-center justify-center text-xs font-black shrink-0">1</div>
+                  <p class="text-sm font-bold leading-snug">用煮过的温盐水浸湿棉球，<b>由眼角向外擦拭</b>，每天 2–3 次</p>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-7 h-7 rounded-full bg-mint-soft text-mint-deep flex items-center justify-center text-xs font-black shrink-0">2</div>
+                  <p class="text-sm font-bold leading-snug">戴上 <b>伊丽莎白圈</b> 防止抓挠加重感染</p>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-7 h-7 rounded-full bg-mint-soft text-mint-deep flex items-center justify-center text-xs font-black shrink-0">3</div>
+                  <p class="text-sm font-bold leading-snug">观察食欲、精神，<b>避免</b> 自行使用人用眼药水</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 费用预估 -->
+            <div class="bg-white rounded-3xl p-5 shadow-card mb-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-lg">💰</span>
+                <h3 class="font-display text-lg font-black">费用预估</h3>
+                <span class="ml-auto chip bg-orange-soft text-orange-deep">参考价</span>
+              </div>
+              <div class="space-y-2.5 mb-4">
+                <div class="flex justify-between items-center py-1.5 border-b border-ink-300/20">
+                  <p class="text-sm font-bold">基础检查</p>
+                  <p class="text-sm font-black">¥ 80–150</p>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-ink-300/20">
+                  <p class="text-sm font-bold">荧光染色 + 裂隙灯</p>
+                  <p class="text-sm font-black">¥ 100–200</p>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-ink-300/20">
+                  <p class="text-sm font-bold">外用眼药水（一周）</p>
+                  <p class="text-sm font-black">¥ 80–150</p>
+                </div>
+                <div class="flex justify-between items-center py-1.5">
+                  <p class="text-sm font-bold">复诊（如需要）</p>
+                  <p class="text-sm font-black">¥ 50–100</p>
+                </div>
+              </div>
+              <div class="bg-gradient-to-r from-orange-soft to-yellow-soft rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] font-black text-orange-deep">预计总花费</p>
+                  <p class="font-display text-2xl font-black gradient-text">¥ 310 – 600</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[10px] font-bold text-ink-700">同城均价</p>
+                  <p class="font-black text-sm">¥ 480</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 推荐医院 -->
+            <div class="bg-white rounded-3xl p-5 shadow-card mb-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-lg">📍</span>
+                <h3 class="font-display text-lg font-black">推荐附近 3 家</h3>
+                <span class="ml-auto text-xs text-orange-deep font-black cursor-pointer">全部 →</span>
+              </div>
+              <div class="space-y-2">
+                <div class="bg-cream rounded-2xl p-3 flex items-center gap-3 hover-lift cursor-pointer">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-mint-soft to-mint-brand flex items-center justify-center text-2xl shrink-0">🏥</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1 mb-0.5">
+                      <p class="font-black text-sm truncate">瑞鹏宠物医院</p>
+                      <span class="chip bg-orange-soft text-orange-deep" style="font-size: 9px; padding: 1px 6px;">最匹配</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-ink-500">★ 4.8 · 1.2 km · ¥¥ · 24h</p>
+                  </div>
+                  <button class="text-xs font-black text-orange-deep">导航</button>
+                </div>
+                <div class="bg-cream rounded-2xl p-3 flex items-center gap-3 hover-lift cursor-pointer">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-soft to-orange-brand flex items-center justify-center text-2xl shrink-0">🏥</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-black text-sm truncate">爱心宠医</p>
+                    <p class="text-[10px] font-bold text-ink-500">★ 4.6 · 2.1 km · ¥</p>
+                  </div>
+                  <button class="text-xs font-black text-orange-deep">导航</button>
+                </div>
+                <div class="bg-cream rounded-2xl p-3 flex items-center gap-3 hover-lift cursor-pointer">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-soft to-yellow-brand flex items-center justify-center text-2xl shrink-0">🏥</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-black text-sm truncate">美联众合（张江高科店）</p>
+                    <p class="text-[10px] font-bold text-ink-500">★ 4.9 · 3.5 km · ¥¥¥</p>
+                  </div>
+                  <button class="text-xs font-black text-orange-deep">导航</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 反馈 -->
+            <div class="bg-gradient-to-br from-mint-soft to-yellow-soft rounded-3xl p-4 mb-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-lg">💡</span>
+                <h3 class="font-black text-sm">这份报告有用吗？</h3>
+              </div>
+              <p class="text-xs font-bold text-ink-700 mb-3">就诊后告诉我们实际诊断，可获得 <span class="text-orange-deep">+10 积分</span> 并帮 AI 进步</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button class="bg-white rounded-xl py-2.5 font-black text-sm">👍 准确</button>
+                <button class="bg-white rounded-xl py-2.5 font-black text-sm">✏️ 纠错</button>
+              </div>
+            </div>
+
+            <!-- 免责声明 -->
+            <div class="bg-ink-900/5 rounded-2xl p-3 mb-4">
+              <p class="text-[10px] text-ink-500 font-bold leading-relaxed">
+                ⚠️ <b>免责声明：</b>本报告由 AI 生成，仅供参考，不能替代专业兽医诊断。如出现 <b>抽搐、大量出血、意识不清</b> 等紧急情况，请立即拨打 24 小时急救：<span class="text-orange-deep">021-12345678</span>
+              </p>
+            </div>
+
+            <!-- 主 CTA -->
+            <button class="btn-primary w-full py-4 rounded-2xl text-base mb-2">📍 一键导航最匹配医院</button>
+            <button onclick="closeDiagnosis()" class="w-full py-3 rounded-2xl text-sm font-bold text-ink-500">先观察一下，稍后再说</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧文字 -->
+  <div class="desktop-only max-w-xs space-y-5 relative z-10">
+    <div class="bg-white/80 backdrop-blur rounded-3xl p-5 shadow-card">
+      <p class="text-[10px] font-black text-orange-deep tracking-widest mb-1">设计语言</p>
+      <h3 class="font-display text-lg font-black mb-3">活泼治愈 · 去医疗化</h3>
+      <div class="space-y-2 text-xs font-bold text-ink-700">
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#FF8C42"></span>暖橙 #FF8C42 · 主 CTA</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#7FD8BE"></span>薄荷 #7FD8BE · 安抚色</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#FFD93D"></span>柠檬 #FFD93D · 强调色</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full border" style="background:#FFF9F2"></span>奶油 #FFF9F2 · 背景</div>
+      </div>
+    </div>
+
+    <div class="bg-white/80 backdrop-blur rounded-3xl p-5 shadow-card">
+      <p class="text-[10px] font-black text-mint-deep tracking-widest mb-1">已实现</p>
+      <h3 class="font-display text-lg font-black mb-3">PRD 黄金路径</h3>
+      <ul class="space-y-1.5 text-xs font-bold text-ink-700">
+        <li>✓ 首页大 CTA + 健康提醒</li>
+        <li>✓ 多步问诊（拍照 → 追问 → 报告）</li>
+        <li>✓ 选择题型 AI 追问（提速）</li>
+        <li>✓ 报告：病症概率条 + 严重分级</li>
+        <li>✓ 费用预估区间 + 同城均价</li>
+        <li>✓ 推荐医院 + 一键导航</li>
+        <li>✓ 数据飞轮反馈入口</li>
+        <li>✓ 强制免责声明</li>
+        <li>✓ 医院列表 + 筛选</li>
+        <li>✓ 同城社区 + 徽章</li>
+        <li>✓ 多宠物档案</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Tab 切换
+  function switchTab(tab) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + tab).classList.add('active');
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    document.querySelector('[data-tab="' + tab + '"]').classList.add('active');
+    document.getElementById('screen').scrollTop = 0;
+  }
+
+  // 问诊流程
+  function openDiagnosis() {
+    document.getElementById('diagnosis-overlay').classList.add('active');
+    goToStep(1);
+  }
+  function closeDiagnosis() {
+    document.getElementById('diagnosis-overlay').classList.remove('active');
+    goToStep(1);
+  }
+  function goToStep(n) {
+    document.querySelectorAll('.diag-step').forEach(s => s.style.display = 'none');
+    document.getElementById('diag-step-' + n).style.display = 'block';
+    document.getElementById('screen').scrollTop = 0;
+
+    // 第 3 步加载动画后自动跳到报告
+    if (n === 3) {
+      let pct = 10;
+      const bar = document.getElementById('loading-bar');
+      const txt = document.getElementById('loading-percent');
+      const tick = setInterval(() => {
+        pct += Math.random() * 18;
+        if (pct >= 100) { pct = 100; clearInterval(tick); setTimeout(() => goToStep(4), 400); }
+        bar.style.width = pct + '%';
+        txt.textContent = Math.round(pct) + '%';
+      }, 220);
+    }
+  }
+
+  // 选择交互
+  function selectPet(el) {
+    el.parentElement.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  function selectAnswer(el) {
+    el.parentElement.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+</script>
+</body>
+</html>
